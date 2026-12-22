@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="zh">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tool</title>
+    <style>
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #2d3748;
+        }
+
+        .sidebar {
+            width: 240px;
+            height: 100vh;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            position: fixed;
+            left: 0;
+            top: 0;
+            padding: 30px 0;
+            box-shadow: 2px 0 20px rgba(0, 0, 0, 0.1);
+            z-index: 100;
+        }
+
+        .sidebar h1 {
+            font-size: 24px;
+            font-weight: 700;
+            padding: 0 25px;
+            margin-bottom: 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-item {
+            padding: 14px 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #4a5568;
+            text-decoration: none;
+            display: block;
+            font-size: 15px;
+            font-weight: 500;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-item:hover {
+            background: rgba(102, 126, 234, 0.1);
+            color: #667eea;
+            border-left-color: #667eea;
+        }
+
+        .nav-item.active {
+            background: rgba(102, 126, 234, 0.15);
+            color: #667eea;
+            border-left-color: #667eea;
+            font-weight: 600;
+        }
+
+        .main-content {
+            margin-left: 240px;
+            padding: 30px;
+            min-height: 100vh;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .section {
+            margin-bottom: 25px;
+            padding: 20px;
+            background: #f7fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .section:hover {
+            border-color: #cbd5e0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .section:last-child {
+            margin-bottom: 0;
+        }
+
+        h2 {
+            color: #2d3748;
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            background-color: #ffffff;
+            font-family: inherit;
+            font-size: 14px;
+            line-height: 1.6;
+            transition: all 0.3s ease;
+        }
+
+        input:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .copy-button {
+            padding: 6px 12px;
+            font-size: 13px;
+            box-shadow: 0 2px 4px rgba(102, 126, 234, 0.2);
+        }
+
+        pre {
+            background: #ffffff;
+            border-radius: 8px;
+            padding: 16px;
+            overflow: auto;
+            border: 1px solid #e2e8f0;
+            line-height: 1.6;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', 'Consolas', monospace;
+            font-size: 13px;
+            color: #2d3748;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 20px;
+            }
+        }
+
+        /* Page-specific styles */
+        textarea {
+            width: 100%;
+            min-height: 160px;
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            background-color: #ffffff;
+            font-family: inherit;
+            font-size: 14px;
+            line-height: 1.6;
+            transition: all 0.3s ease;
+            overflow-y: hidden;
+            resize: vertical;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        pre {
+            background: #eaf7e6; /* 柔和的绿色背景 */
+            border-radius: 6px;
+            padding: 12px;
+            overflow: auto;
+            border: 1px solid #cfe9c8;
+            line-height: 1.5;
+        }
+
+        .row {
+            display: flex;
+            gap: 20px;
+        }
+
+        .col {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .result-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        button {
+            background-color: #345995;
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            padding: 8px 12px;
+            border-radius: 4px;
+        }
+
+        button:hover {
+            background-color: #2A477A;
+        }
+
+        .small {
+            padding: 4px 8px;
+            font-size: 12px;
+        }
+
+        .muted {
+            color: #666;
+            font-size: 12px;
+        }
+    </style>
+</head>
+
+<body>
+        <div class="sidebar">
+        <h1>Tool</h1>
+        <a href="index.html" class="nav-item">Timestamp</a>
+        <a href="proto.html" class="nav-item">Proto</a>
+        <a href="base64.html" class="nav-item">Base64</a>
+        <a href="qrcode.html" class="nav-item">QRCode</a>
+        <a href="log.html" class="nav-item active">Log</a>
+    </div>
+
+    <div class="main-content">
+        <div class="container">
+            <div class="section">
+                <h2>粘贴日志，自动提取 content 并深度解析</h2>
+                <textarea id="logInput" placeholder="在此粘贴整行日志（包含 content 字段的 JSON 日志）"></textarea>
+                <div style="margin-top: 10px; display:flex; gap:10px; align-items:center;">
+                    <button id="btnParse">解析</button>
+                    <!-- <span class="muted">说明：仅保留 content 内内容，并将可反序列化的 JSON 字符串递归解析。</span> -->
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="result-header">
+                    <h3 style="margin:0;">深度解析结果（自动解析可反序列化字段）</h3>
+                    <button class="small" data-copy-target="deepParsed">复制</button>
+                </div>
+                <pre id="deepParsed"></pre>
+            </div>
+
+            <div class="section">
+                <div class="row">
+                    <div class="col">
+                        <div class="result-header">
+                            <h3 style="margin:0;">提取的 content 文本</h3>
+                            <button class="small" data-copy-target="contentRaw">复制</button>
+                        </div>
+                        <pre id="contentRaw"></pre>
+                    </div>
+                    <div class="col">
+                        <div class="result-header">
+                            <h3 style="margin:0;">content JSON（一级解析）</h3>
+                            <button class="small" data-copy-target="contentParsed">复制</button>
+                        </div>
+                        <pre id="contentParsed"></pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 简单工具函数
+        function tryParseJSON(str) {
+            try {
+                return { ok: true, value: JSON.parse(str) };
+            } catch (e) {
+                return { ok: false, error: e };
+            }
+        }
+
+        // 尝试解包序列化后的 JSON 字符串
+        // 支持: "{\"key\":\"value\"}" 和 {\"key\":\"value\"}
+        function tryUnwrapEscapedJSON(input) {
+            const trimmed = input.trim();
+            // 情况1: 外层被引号包裹 "{\"key\":\"value\"}"
+            if ((trimmed.startsWith('"') && trimmed.endsWith('"')) ||
+                (trimmed.startsWith("'") && trimmed.endsWith("'"))) {
+                const inner = trimmed.slice(1, -1);
+                if (inner.includes('\\"') || inner.includes("\\'")) {
+                    try {
+                        const unescaped = JSON.parse(trimmed);
+                        if (typeof unescaped === 'string' &&
+                            (unescaped.trim().startsWith('{') || unescaped.trim().startsWith('['))) {
+                            return { ok: true, value: unescaped.trim() };
+                        }
+                    } catch (e) {
+                        const manual = inner.replace(/\\"/g, '"').replace(/\\\\/g, '\\');
+                        if (manual.trim().startsWith('{') || manual.trim().startsWith('[')) {
+                            return { ok: true, value: manual.trim() };
+                        }
+                    }
+                }
+            }
+            // 情况2: 无外层引号但含转义引号 {\"key\":\"value\"}
+            if ((trimmed.startsWith('{') || trimmed.startsWith('[')) && trimmed.includes('\\"')) {
+                const unescaped = trimmed.replace(/\\"/g, '"').replace(/\\\\/g, '\\');
+                const parsed = tryParseJSON(unescaped);
+                if (parsed.ok) {
+                    return { ok: true, value: unescaped };
+                }
+            }
+            return { ok: false };
+        }
+
+        function pretty(obj) {
+            if (typeof obj === 'string') return obj;
+            try { return JSON.stringify(obj, null, 2); } catch (e) { return String(obj); }
+        }
+
+        function copyText(text) {
+            return navigator.clipboard.writeText(text);
+        }
+
+        // 从整行日志中提取 content 字段字符串
+        function extractContentString(input) {
+            // 先尝试整体 JSON 解析
+            const whole = tryParseJSON(input);
+            if (whole.ok && whole.value && Object.prototype.hasOwnProperty.call(whole.value, 'content')) {
+                const c = whole.value.content;
+                if (typeof c === 'string') return { ok: true, contentStr: c };
+                // content 不是字符串时，序列化为字符串返回
+                return { ok: true, contentStr: JSON.stringify(c) };
+            }
+
+            // 退化处理：尝试截取最外层 JSON 再解析
+            const first = input.indexOf('{');
+            const last = input.lastIndexOf('}');
+            if (first !== -1 && last !== -1 && last > first) {
+                const sub = input.slice(first, last + 1);
+                const attempt = tryParseJSON(sub);
+                if (attempt.ok && attempt.value && Object.prototype.hasOwnProperty.call(attempt.value, 'content')) {
+                    const c = attempt.value.content;
+                    if (typeof c === 'string') return { ok: true, contentStr: c };
+                    return { ok: true, contentStr: JSON.stringify(c) };
+                }
+            }
+
+            return { ok: false, error: '未找到可解析的 content 字段' };
+        }
+
+        // 递归解析对象中“可反序列化”的 JSON 字符串
+        function deepParseJSONStrings(obj, depth = 0, maxDepth = 5) {
+            if (depth > maxDepth) return obj;
+            if (obj === null) return obj;
+
+            if (Array.isArray(obj)) {
+                return obj.map(v => deepParseJSONStrings(v, depth + 1, maxDepth));
+            }
+
+            if (typeof obj === 'object') {
+                const out = {};
+                for (const [k, v] of Object.entries(obj)) {
+                    out[k] = deepParseJSONStrings(v, depth + 1, maxDepth);
+                }
+                return out;
+            }
+
+            if (typeof obj === 'string') {
+                const trimmed = obj.trim();
+                // 粗略判断是 JSON 文本
+                const looksJSON = (trimmed.startsWith('{') && trimmed.endsWith('}')) ||
+                                  (trimmed.startsWith('[') && trimmed.endsWith(']'));
+                if (!looksJSON) return obj;
+
+                const parsed = tryParseJSON(trimmed);
+                if (parsed.ok) {
+                    return deepParseJSONStrings(parsed.value, depth + 1, maxDepth);
+                }
+                return obj;
+            }
+
+            return obj;
+        }
+
+        function handleParse() {
+            const input = document.getElementById('logInput').value.trim();
+            const elRaw = document.getElementById('contentRaw');
+            const elParsed = document.getElementById('contentParsed');
+            const elDeep = document.getElementById('deepParsed');
+
+            elRaw.textContent = '';
+            elParsed.textContent = '';
+            elDeep.textContent = '';
+
+            if (!input) return;
+
+            // 先尝试解包转义 JSON（如 {\"key\":\"val\"} 或 "{\"key\":\"val\"}"）
+            const unwrapped = tryUnwrapEscapedJSON(input);
+            if (unwrapped.ok) {
+                elRaw.textContent = unwrapped.value;
+                const parsed = tryParseJSON(unwrapped.value);
+                if (parsed.ok) {
+                    elParsed.textContent = pretty(parsed.value);
+                    const deep = deepParseJSONStrings(parsed.value);
+                    elDeep.textContent = pretty(deep);
+                } else {
+                    elParsed.textContent = '解包后仍无法解析为 JSON';
+                    elDeep.textContent = unwrapped.value;
+                }
+                return;
+            }
+
+            // 常规日志解析流程：提取 content 字段
+            const ext = extractContentString(input);
+            if (!ext.ok) {
+                // 最后兜底：直接尝试作为普通 JSON 解析
+                const directParsed = tryParseJSON(input);
+                if (directParsed.ok) {
+                    elRaw.textContent = input;
+                    elParsed.textContent = pretty(directParsed.value);
+                    const deep = deepParseJSONStrings(directParsed.value);
+                    elDeep.textContent = pretty(deep);
+                    return;
+                }
+                elRaw.textContent = ext.error || '解析失败';
+                return;
+            }
+
+            // content 原始字符串
+            elRaw.textContent = ext.contentStr;
+
+            // 一级解析 content 为对象
+            const contentParsed = tryParseJSON(ext.contentStr);
+            if (contentParsed.ok) {
+                elParsed.textContent = pretty(contentParsed.value);
+
+                // 深度解析（对其中可反序列化的字符串继续解析）
+                const deep = deepParseJSONStrings(contentParsed.value);
+                elDeep.textContent = pretty(deep);
+            } else {
+                elParsed.textContent = 'content 不是有效 JSON';
+                elDeep.textContent = '无法深度解析：content 不是有效 JSON';
+            }
+        }
+
+        // 操作绑定
+        document.getElementById('btnParse').addEventListener('click', handleParse);
+
+        // 粘贴后自动解析（加一点点防抖）
+        let timer;
+        document.getElementById('logInput').addEventListener('input', () => {
+            clearTimeout(timer);
+            timer = setTimeout(handleParse, 300);
+        });
+
+        // 复制按钮
+        document.addEventListener('click', (e) => {
+            const btn = e.target.closest('button[data-copy-target]');
+            if (!btn) return;
+            const id = btn.getAttribute('data-copy-target');
+            const el = document.getElementById(id);
+            if (!el) return;
+            copyText(el.textContent || '').catch(() => {});
+        });
+
+        // 为textarea添加自动选中功能
+        const logInput = document.getElementById('logInput');
+        if (logInput) {
+            logInput.addEventListener('focus', function() {
+                if (this.value.trim()) {
+                    this.select();
+                }
+            });
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="zh">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tool</title>
+    <style>
+        /* 原有样式保持不变 */
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #2d3748;
+        }
+
+        .sidebar {
+            width: 240px;
+            height: 100vh;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            position: fixed;
+            left: 0;
+            top: 0;
+            padding: 30px 0;
+            box-shadow: 2px 0 20px rgba(0, 0, 0, 0.1);
+            z-index: 100;
+        }
+
+        .sidebar h1 {
+            font-size: 24px;
+            font-weight: 700;
+            padding: 0 25px;
+            margin-bottom: 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-item {
+            padding: 14px 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #4a5568;
+            text-decoration: none;
+            display: block;
+            font-size: 15px;
+            font-weight: 500;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-item:hover {
+            background: rgba(102, 126, 234, 0.1);
+            color: #667eea;
+            border-left-color: #667eea;
+        }
+
+        .nav-item.active {
+            background: rgba(102, 126, 234, 0.15);
+            color: #667eea;
+            border-left-color: #667eea;
+            font-weight: 600;
+        }
+
+        .main-content {
+            margin-left: 240px;
+            padding: 30px;
+            min-height: 100vh;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .section {
+            margin-bottom: 25px;
+            padding: 20px;
+            background: #f7fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .section:hover {
+            border-color: #cbd5e0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .section:last-child {
+            margin-bottom: 0;
+        }
+
+        h2 {
+            color: #2d3748;
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            background-color: #ffffff;
+            font-family: inherit;
+            font-size: 14px;
+            line-height: 1.6;
+            transition: all 0.3s ease;
+            overflow-y: hidden;
+            resize: vertical;
+        }
+
+        input:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .copy-button {
+            padding: 6px 12px;
+            font-size: 13px;
+            box-shadow: 0 2px 4px rgba(102, 126, 234, 0.2);
+        }
+
+        pre {
+            background: #ffffff;
+            border-radius: 8px;
+            padding: 16px;
+            overflow: auto;
+            border: 1px solid #e2e8f0;
+            line-height: 1.6;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', 'Consolas', monospace;
+            font-size: 13px;
+            color: #2d3748;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 20px;
+            }
+        }
+
+        /* Page-specific styles */
+        h2 {
+            color: #2d3748;
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .timestamp {
+            font-size: 18px;
+            font-weight: 600;
+            color: #667eea;
+            font-family: 'Monaco', 'Menlo', monospace;
+            min-width: 200px;
+            display: inline-block;
+            text-align: left;
+        }
+
+        .result {
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #ffffff;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+        }
+
+        .result-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 8px 0;
+        }
+
+        .timestamp-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .label {
+            min-width: 140px;
+            display: inline-block;
+            font-weight: 500;
+            color: #4a5568;
+        }
+
+        .copy-button {
+            padding: 6px 12px;
+            font-size: 13px;
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+        }
+
+        .copy-button:hover {
+            background: linear-gradient(135deg, #38a169 0%, #2f855a 100%);
+        }
+
+        .tooltip {
+            position: relative;
+            display: inline-block;
+        }
+
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            width: 80px;
+            background-color: #2d3748;
+            color: #fff;
+            text-align: center;
+            border-radius: 6px;
+            padding: 6px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -40px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 12px;
+        }
+
+        .tooltip .tooltiptext.show {
+            visibility: visible;
+            opacity: 1;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- 添加侧边导航栏 -->
+        <div class="sidebar">
+        <h1>Tool</h1>
+        <a href="index.html" class="nav-item active">Timestamp</a>
+        <a href="proto.html" class="nav-item">Proto</a>
+        <a href="base64.html" class="nav-item">Base64</a>
+        <a href="qrcode.html" class="nav-item">QRCode</a>
+        <a href="log.html" class="nav-item">Log</a>
+    </div>
+    <!-- 主要内容区域 -->
+    <div class="main-content">
+        <div class="container">
+            <div class="section">
+                <h2>当前时间戳</h2>
+                <div>
+                    <div class="timestamp-container">
+                        <span class="label">秒级时间戳: </span>
+                        <span id="secondTimestamp" class="timestamp"></span>
+                        <div class="tooltip">
+                            <button onclick="copyTimestamp('secondTimestamp')" class="copy-button">复制</button>
+                            <span class="tooltiptext" id="secondTooltip">已复制!</span>
+                        </div>
+                    </div>
+                    <div class="timestamp-container">
+                        <span class="label">毫秒级时间戳: </span>
+                        <span id="millisecondTimestamp" class="timestamp"></span>
+                        <div class="tooltip">
+                            <button onclick="copyTimestamp('millisecondTimestamp')" class="copy-button">复制</button>
+                            <span class="tooltiptext" id="millisecondTooltip">已复制!</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="section">
+                <h2>时间戳转日期</h2>
+                <input type="number" id="timestamp" placeholder="请输入时间戳" oninput="timestampToDate()">
+                <div class="result">
+                    <!-- 秒级时间戳结果 -->
+                    <div class="result-container">
+                        <span class="label">秒级结果: </span>
+                        <span id="secondDateResult" class="timestamp"></span>
+                        <div class="tooltip">
+                            <button onclick="copyResult('secondDateResult')" class="copy-button">复制</button>
+                            <span class="tooltiptext" id="secondDateTooltip">已复制!</span>
+                        </div>
+                    </div>
+                    <!-- 毫秒级时间戳结果 -->
+                    <div class="result-container">
+                        <span class="label">毫秒级结果: </span>
+                        <span id="millisecondDateResult" class="timestamp"></span>
+                        <div class="tooltip">
+                            <button onclick="copyResult('millisecondDateResult')" class="copy-button">复制</button>
+                            <span class="tooltiptext" id="millisecondDateTooltip">已复制!</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="section">
+                <h2>日期转时间戳</h2>
+                <input type="text" id="datetime" placeholder="请输入日期时间字符串" oninput="dateToTimestamp()">
+                <div class="result">
+                    <div class="result-container">
+                        <span class="label">秒级时间戳: </span>
+                        <span id="secondsResult" class="timestamp"></span>
+                        <div class="tooltip">
+                            <button onclick="copyResult('secondsResult')" class="copy-button">复制</button>
+                            <span class="tooltiptext" id="secondsTooltip">已复制!</span>
+                        </div>
+                    </div>
+                    <div class="result-container">
+                        <span class="label">毫秒级时间戳: </span>
+                        <span id="millisecondsResult" class="timestamp"></span>
+                        <div class="tooltip">
+                            <button onclick="copyResult('millisecondsResult')" class="copy-button">复制</button>
+                            <span class="tooltiptext" id="millisecondsTooltip">已复制!</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="section">
+                <h2>时间</h2>
+                <input type="number" id="timeNumber" placeholder="请输入时间" oninput="convertTime()">
+                <div class="result">
+                    <div class="result-container">
+                        <span class="label">秒级结果: </span>
+                        <span id="secondConvertResult" class="timestamp"></span>
+                        <div class="tooltip">
+                            <button onclick="copyResult('secondConvertResult')" class="copy-button">复制</button>
+                            <span class="tooltiptext" id="secondConvertTooltip">已复制!</span>
+                        </div>
+                    </div>
+                    <div class="result-container">
+                        <span class="label">毫秒级结果: </span>
+                        <span id="millisecondConvertResult" class="timestamp"></span>
+                        <div class="tooltip">
+                            <button onclick="copyResult('millisecondConvertResult')" class="copy-button">复制</button>
+                            <span class="tooltiptext" id="millisecondConvertTooltip">已复制!</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- JavaScript 代码保持不变 -->
+    <script>
+        // 时间转换函数
+        // 时间转换函数
+        function convertTime() {
+            const input = document.getElementById('timeNumber').value;
+
+            // 如果输入为空，清空结果
+            if (!input) {
+                document.getElementById('secondConvertResult').textContent = '';
+                document.getElementById('millisecondConvertResult').textContent = '';
+                return;
+            }
+
+            const number = parseInt(input);
+
+            // 处理秒级转换
+            const secondsResult = convertSeconds(number);
+            document.getElementById('secondConvertResult').textContent = secondsResult;
+
+            // 处理毫秒级转换
+            const millisecondsResult = convertMilliseconds(number);
+            document.getElementById('millisecondConvertResult').textContent = millisecondsResult;
+        }
+
+        // 其他函数保持不变...
+
+        // 秒级转换计算
+        function convertSeconds(seconds) {
+            const days = Math.floor(seconds / (24 * 60 * 60));
+            const hours = Math.floor((seconds % (24 * 60 * 60)) / (60 * 60));
+            const minutes = Math.floor((seconds % (60 * 60)) / 60);
+            const remainingSeconds = seconds % 60;
+
+            let result = [];
+            if (days > 0) result.push(`${days}天`);
+            if (hours > 0) result.push(`${hours}小时`);
+            if (minutes > 0) result.push(`${minutes}分钟`);
+            if (remainingSeconds > 0) result.push(`${remainingSeconds}秒`);
+
+            return result.length > 0 ? result.join(' ') : '0秒';
+        }
+
+        // 毫秒级转换计算
+        function convertMilliseconds(milliseconds) {
+            // 先转换为秒
+            const seconds = Math.floor(milliseconds / 1000);
+            const remainingMs = milliseconds % 1000;
+
+            const days = Math.floor(seconds / (24 * 60 * 60));
+            const hours = Math.floor((seconds % (24 * 60 * 60)) / (60 * 60));
+            const minutes = Math.floor((seconds % (60 * 60)) / 60);
+            const remainingSeconds = seconds % 60;
+
+            let result = [];
+            if (days > 0) result.push(`${days}天`);
+            if (hours > 0) result.push(`${hours}小时`);
+            if (minutes > 0) result.push(`${minutes}分钟`);
+            if (remainingSeconds > 0) result.push(`${remainingSeconds}秒`);
+            if (remainingMs > 0) result.push(`${remainingMs}毫秒`);
+
+            return result.length > 0 ? result.join(' ') : '0毫秒';
+        }
+
+        // 在copyResult函数的switch语句中添加新的case
+        async function copyResult(elementId) {
+            const text = document.getElementById(elementId).textContent;
+            let tooltipId;
+
+            switch (elementId) {
+                case 'secondDateResult':
+                    tooltipId = 'secondDateTooltip';
+                    break;
+                case 'millisecondDateResult':
+                    tooltipId = 'millisecondDateTooltip';
+                    break;
+                case 'secondsResult':
+                    tooltipId = 'secondsTooltip';
+                    break;
+                case 'millisecondsResult':
+                    tooltipId = 'millisecondsTooltip';
+                    break;
+                case 'secondConvertResult':
+                    tooltipId = 'secondConvertTooltip';
+                    break;
+                case 'millisecondConvertResult':
+                    tooltipId = 'millisecondConvertTooltip';
+                    break;
+            }
+
+            try {
+                await navigator.clipboard.writeText(text);
+                showTooltip(tooltipId);
+            } catch (err) {
+                console.error('复制失败:', err);
+            }
+        }
+        // 更新当前时间戳
+        function updateTimestamp() {
+            const now = new Date();
+            document.getElementById('secondTimestamp').textContent = Math.floor(now.getTime() / 1000);
+            document.getElementById('millisecondTimestamp').textContent = now.getTime();
+        }
+
+        // 复制时间戳功能
+        async function copyTimestamp(elementId) {
+            const text = document.getElementById(elementId).textContent;
+            const tooltipId = elementId === 'secondTimestamp' ? 'secondTooltip' : 'millisecondTooltip';
+            try {
+                await navigator.clipboard.writeText(text);
+                showTooltip(tooltipId);
+            } catch (err) {
+                console.error('复制失败:', err);
+            }
+        }
+
+        // 显示提示框
+        function showTooltip(tooltipId) {
+            const tooltip = document.getElementById(tooltipId);
+            tooltip.classList.add('show');
+            setTimeout(() => {
+                tooltip.classList.remove('show');
+            }, 1500);
+        }
+
+        // 时间戳转日期
+        function timestampToDate() {
+            const input = document.getElementById('timestamp').value;
+
+            // 如果输入为空，清空结果
+            if (!input) {
+                document.getElementById('secondDateResult').textContent = '';
+                document.getElementById('millisecondDateResult').textContent = '';
+                return;
+            }
+
+            const timestamp = parseInt(input);
+
+            // 处理秒级时间戳
+            const secondDate = new Date(timestamp * 1000);
+            document.getElementById('secondDateResult').textContent = formatDate(secondDate);
+
+            // 处理毫秒级时间戳
+            const millisecondDate = new Date(timestamp);
+            document.getElementById('millisecondDateResult').textContent = formatDate(millisecondDate);
+        }
+
+        // 日期转时间戳
+        // 日期转时间戳
+        // 日期转时间戳
+        function dateToTimestamp() {
+            const datetimeStr = document.getElementById('datetime').value;
+
+            // 如果输入为空，清空结果
+            if (!datetimeStr) {
+                document.getElementById('secondsResult').textContent = '';
+                document.getElementById('millisecondsResult').textContent = '';
+                return;
+            }
+
+            // 尝试解析日期字符串
+            const date = new Date(datetimeStr);
+            if (isNaN(date.getTime())) {
+                document.getElementById('secondsResult').textContent = '无效日期';
+                document.getElementById('millisecondsResult').textContent = '无效日期';
+                return;
+            }
+
+            const milliseconds = date.getTime();
+            const seconds = Math.floor(milliseconds / 1000);
+            document.getElementById('secondsResult').textContent = seconds;
+            document.getElementById('millisecondsResult').textContent = milliseconds;
+        }
+
+        // 复制结果
+        async function copyResult(elementId) {
+            const text = document.getElementById(elementId).textContent;
+            let tooltipId;
+
+            switch (elementId) {
+                case 'secondDateResult':
+                    tooltipId = 'secondDateTooltip';
+                    break;
+                case 'millisecondDateResult':
+                    tooltipId = 'millisecondDateTooltip';
+                    break;
+                case 'secondsResult':
+                    tooltipId = 'secondsTooltip';
+                    break;
+                case 'millisecondsResult':
+                    tooltipId = 'millisecondsTooltip';
+                    break;
+                case 'secondConvertResult':
+                    tooltipId = 'secondConvertTooltip';
+                    break;
+                case 'millisecondConvertResult':
+                    tooltipId = 'millisecondConvertTooltip';
+                    break;
+            }
+
+            try {
+                await navigator.clipboard.writeText(text);
+                showTooltip(tooltipId);
+            } catch (err) {
+                console.error('复制失败:', err);
+            }
+        }
+
+        // 格式化日期
+        function formatDate(date) {
+            const pad = (num) => String(num).padStart(2, '0');
+            return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ` +
+                `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+        }
+
+        // 每秒更新时间戳
+        updateTimestamp();
+        setInterval(updateTimestamp, 1000);
+
+        // 设置datetime-local输入框的默认值为当前时间
+        const now = new Date();
+        const nowStr = now.toISOString().slice(0, 19);
+        document.getElementById('datetime').value = nowStr;
+
+        // 为所有输入框添加focus自动选中功能
+        document.querySelectorAll('input[type="text"], input[type="number"]').forEach(input => {
+            input.addEventListener('focus', function() {
+                if (this.value.trim()) {
+                    this.select();
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

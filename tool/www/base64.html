@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="zh">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Base64 & MD5 Tool</title>
+    <!-- 引入 CryptoJS 库 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    <!-- 使用与 index.html 相同的样式 -->
+    <style>
+        /* 原有样式保持不变 */
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #2d3748;
+        }
+
+        .sidebar {
+            width: 240px;
+            height: 100vh;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            position: fixed;
+            left: 0;
+            top: 0;
+            padding: 30px 0;
+            box-shadow: 2px 0 20px rgba(0, 0, 0, 0.1);
+            z-index: 100;
+        }
+
+        .sidebar h1 {
+            font-size: 24px;
+            font-weight: 700;
+            padding: 0 25px;
+            margin-bottom: 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-item {
+            padding: 14px 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #4a5568;
+            text-decoration: none;
+            display: block;
+            font-size: 15px;
+            font-weight: 500;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-item:hover {
+            background: rgba(102, 126, 234, 0.1);
+            color: #667eea;
+            border-left-color: #667eea;
+        }
+
+        .nav-item.active {
+            background: rgba(102, 126, 234, 0.15);
+            color: #667eea;
+            border-left-color: #667eea;
+            font-weight: 600;
+        }
+
+        .main-content {
+            margin-left: 240px;
+            padding: 30px;
+            min-height: 100vh;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .section {
+            margin-bottom: 25px;
+            padding: 20px;
+            background: #f7fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .section:hover {
+            border-color: #cbd5e0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .section:last-child {
+            margin-bottom: 0;
+        }
+
+        h2 {
+            color: #2d3748;
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            background-color: #ffffff;
+            font-family: inherit;
+            font-size: 14px;
+            line-height: 1.6;
+            transition: all 0.3s ease;
+            overflow-y: hidden;
+            resize: vertical;
+        }
+
+        input:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .copy-button {
+            padding: 6px 12px;
+            font-size: 13px;
+            box-shadow: 0 2px 4px rgba(102, 126, 234, 0.2);
+        }
+
+        pre {
+            background: #ffffff;
+            border-radius: 8px;
+            padding: 16px;
+            overflow: auto;
+            border: 1px solid #e2e8f0;
+            line-height: 1.6;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', 'Consolas', monospace;
+            font-size: 13px;
+            color: #2d3748;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 20px;
+            }
+        }
+
+        /* Page-specific styles */
+        .timestamp {
+            font-size: 18px;
+            font-weight: bold;
+            color: #345995;
+            font-family: monospace;
+            min-width: 200px;
+            display: inline-block;
+            text-align: left;
+        }
+
+        input,
+        button {
+            padding: 8px;
+            margin: 5px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background-color: #FCFFE9;
+        }
+
+        button {
+            background-color: #345995;
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        button:hover {
+            background-color: #2A477A;
+        }
+
+        .result {
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #FDE0D9;
+            border-radius: 4px;
+            text-align: left;
+        }
+
+        .result-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .timestamp-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .label {
+            min-width: 120px;
+            display: inline-block;
+        }
+
+        .copy-button {
+            padding: 4px 8px;
+            font-size: 14px;
+            background-color: #3C8C7C;
+        }
+
+        .copy-button:hover {
+            background-color: #2F6F62;
+        }
+
+        .tooltip {
+            position: relative;
+            display: inline-block;
+        }
+
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            width: 80px;
+            background-color: #555;
+            color: #fff;
+            text-align: center;
+            border-radius: 6px;
+            padding: 5px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -40px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 12px;
+        }
+
+        .tooltip .tooltiptext.show {
+            visibility: visible;
+            opacity: 1;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- 侧边导航栏 -->
+        <div class="sidebar">
+        <h1>Tool</h1>
+        <a href="index.html" class="nav-item">Timestamp</a>
+        <a href="proto.html" class="nav-item">Proto</a>
+        <a href="base64.html" class="nav-item active">Base64</a>
+        <a href="qrcode.html" class="nav-item">QRCode</a>
+        <a href="log.html" class="nav-item">Log</a>
+    </div>
+
+    <!-- 主要内容区域 -->
+    <div class="main-content">
+        <div class="container">
+            <!-- 修改 Base64 转换部分的 HTML -->
+            <div class="section">
+                <h2>Base64 转换</h2>
+                <div>
+                    <div style="display: flex; gap: 20px;">
+                        <!-- 左侧：原文输入 -->
+                        <div style="flex: 1;">
+                            <div style="margin-bottom: 5px;">原文：</div>
+                            <textarea id="plainInput" placeholder="输入文本自动转换为 Base64"
+                                style="width: 100%; height: 100px; margin-bottom: 10px; padding: 8px;"
+                                oninput="handlePlainTextInput()"></textarea>
+                        </div>
+                        <!-- 右侧：Base64 输入 -->
+                        <div style="flex: 1;">
+                            <div style="margin-bottom: 5px;">Base64：</div>
+                            <textarea id="base64Input" placeholder="输入 Base64 自动解码"
+                                style="width: 100%; height: 100px; margin-bottom: 10px; padding: 8px;"
+                                oninput="handleBase64Input()"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 修改 MD5 计算部分的 HTML -->
+            <div class="section">
+                <h2>MD5 计算</h2>
+                <div>
+                    <div style="display: flex; gap: 20px;">
+                        <!-- 左侧：原文输入 -->
+                        <div style="flex: 1;">
+                            <div style="margin-bottom: 5px;">原文：</div>
+                            <textarea id="md5Input" placeholder="输入文本自动计算 MD5"
+                                style="width: 100%; height: 128px; margin-bottom: 10px; padding: 8px;"
+                                oninput="handleMD5Input()"></textarea>
+                        </div>
+                        <!-- 右侧：MD5 结果 -->
+                        <div style="flex: 1;">
+                            <div style="margin-bottom: 5px;">MD5 值：</div>
+                            <textarea id="md5ResultLower" placeholder="MD5 (小写)"
+                                style="width: 100%; height: 45px; margin-bottom: 10px; padding: 8px;"
+                                readonly></textarea>
+                            <div style="margin-bottom: 5px;"></div>
+                            <textarea id="md5ResultUpper" placeholder="MD5 (大写)"
+                                style="width: 100%; height: 45px; margin-bottom: 10px; padding: 8px;"
+                                readonly></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 修改 UUID 生成部分 -->
+            <div class="section">
+                <h2>UUID 生成</h2>
+                <div>
+                    <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 15px;">
+                        <button id="generateUUID" style="padding: 10px 20px;">生成 UUID</button>
+                        <div class="tooltip">
+                            <button id="copyUUID" class="copy-button">复制</button>
+                            <span class="tooltiptext" id="uuidTooltip">已复制!</span>
+                        </div>
+                    </div>
+                    <div>
+                        <div style="margin-bottom: 5px;">UUID 结果：</div>
+                        <textarea id="uuidResult" placeholder="点击生成按钮创建 UUID"
+                            style="width: 100%; height: 45px; margin-bottom: 10px; padding: 8px;"
+                            readonly></textarea>
+                    </div>
+                    
+                    <!-- 新增不带连字符的 UUID 生成部分 -->
+                    <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 15px;">
+                        <button id="generatePlainUUID" style="padding: 10px 20px;">生成无连字符 UUID</button>
+                        <div class="tooltip">
+                            <button id="copyPlainUUID" class="copy-button">复制</button>
+                            <span class="tooltiptext" id="plainUuidTooltip">已复制!</span>
+                        </div>
+                    </div>
+                    <div>
+                        <div style="margin-bottom: 5px;">无连字符 UUID 结果：</div>
+                        <textarea id="plainUuidResult" placeholder="点击生成按钮创建无连字符 UUID"
+                            style="width: 100%; height: 45px; margin-bottom: 10px; padding: 8px;"
+                            readonly></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function handlePlainTextInput() {
+            const input = document.getElementById('plainInput').value;
+            const base64Input = document.getElementById('base64Input');
+
+            if (!input) {
+                base64Input.value = '';
+                return;
+            }
+
+            try {
+                const encoded = btoa(unescape(encodeURIComponent(input)));
+                base64Input.value = encoded;
+            } catch (e) {
+                base64Input.value = '';
+            }
+        }
+        function handleBase64Input() {
+            const input = document.getElementById('base64Input').value;
+            const plainInput = document.getElementById('plainInput');
+
+            if (!input) {
+                plainInput.value = '';
+                return;
+            }
+
+            try {
+                const decoded = decodeURIComponent(escape(atob(input)));
+                plainInput.value = decoded;
+            } catch (e) {
+                plainInput.value = '';
+            }
+        }
+        // 处理 MD5 输入，自动计算
+        function handleMD5Input() {
+            const input = document.getElementById('md5Input').value;
+            const md5ResultLower = document.getElementById('md5ResultLower');
+            const md5ResultUpper = document.getElementById('md5ResultUpper');
+
+            if (!input) {
+                md5ResultLower.value = '';
+                md5ResultUpper.value = '';
+                return;
+            }
+
+            try {
+                const md5HashLower = CryptoJS.MD5(input).toString();
+                const md5HashUpper = md5HashLower.toUpperCase();
+                md5ResultLower.value = md5HashLower;
+                md5ResultUpper.value = md5HashUpper;
+            } catch (e) {
+                md5ResultLower.value = '';
+                md5ResultUpper.value = '';
+            }
+        }
+
+        // 复制结果功能
+        async function copyResult(elementId) {
+            const text = document.getElementById(elementId).textContent;
+            const tooltipId = elementId === 'base64Result' ? 'base64Tooltip' : 'md5Tooltip';
+
+            try {
+                await navigator.clipboard.writeText(text);
+                showTooltip(tooltipId);
+            } catch (err) {
+                console.error('复制失败:', err);
+            }
+        }
+
+        // 显示提示框
+        function showTooltip(tooltipId) {
+            const tooltip = document.getElementById(tooltipId);
+            tooltip.classList.add('show');
+            setTimeout(() => {
+                tooltip.classList.remove('show');
+            }, 1500);
+        }
+
+        // 生成 UUID 函数
+        function generateUUID() {
+            return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+                const r = Math.random() * 16 | 0;
+                const v = c === 'x' ? r : (r & 0x3 | 0x8);
+                return v.toString(16);
+            });
+        }
+        
+        // 生成无连字符的 UUID 函数
+        function generatePlainUUID() {
+            return generateUUID().replace(/-/g, '');
+        }
+
+        // 为 UUID 生成按钮添加事件监听器
+        document.getElementById('generateUUID').addEventListener('click', function() {
+            const uuid = generateUUID();
+            document.getElementById('uuidResult').value = uuid;
+        });
+
+        // 为 UUID 复制按钮添加事件监听器
+        document.getElementById('copyUUID').addEventListener('click', async function() {
+            const uuidText = document.getElementById('uuidResult').value;
+            if (uuidText) {
+                try {
+                    await navigator.clipboard.writeText(uuidText);
+                    showTooltip('uuidTooltip');
+                } catch (err) {
+                    console.error('复制失败:', err);
+                }
+            }
+        });
+        
+        // 为无连字符 UUID 生成按钮添加事件监听器
+        document.getElementById('generatePlainUUID').addEventListener('click', function() {
+            const plainUuid = generatePlainUUID();
+            document.getElementById('plainUuidResult').value = plainUuid;
+        });
+
+        // 为无连字符 UUID 复制按钮添加事件监听器
+        document.getElementById('copyPlainUUID').addEventListener('click', async function() {
+            const plainUuidText = document.getElementById('plainUuidResult').value;
+            if (plainUuidText) {
+                try {
+                    await navigator.clipboard.writeText(plainUuidText);
+                    showTooltip('plainUuidTooltip');
+                } catch (err) {
+                    console.error('复制失败:', err);
+                }
+            }
+        });
+
+        // 页面加载时自动生成 UUID
+        window.addEventListener('load', function() {
+            document.getElementById('generateUUID').click();
+            document.getElementById('generatePlainUUID').click();
+
+            // 为所有textarea添加自动选中和自适应高度功能
+            document.querySelectorAll('textarea').forEach(textarea => {
+                // 自动选中
+                textarea.addEventListener('focus', function() {
+                    if (this.value.trim() && !this.readOnly) {
+                        this.select();
+                    }
+                });
+                
+                // 自适应高度
+                function autoResize() {
+                    textarea.style.height = 'auto';
+                    textarea.style.height = Math.max(60, textarea.scrollHeight) + 'px';
+                }
+                textarea.addEventListener('input', autoResize);
+                autoResize();
+            });
+        });
+    </script>
+</body>
+
+</html>
